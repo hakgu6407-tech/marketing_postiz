@@ -1,3 +1,11 @@
+# Prismo Forge
+
+> **Prismo Forge** is a modified version of [Postiz](https://github.com/gitroomhq/postiz-app), licensed under AGPL-3.0.
+> Changes in this fork: rebranded UI (name, logo, accent color), Korean-first setup and a small-VPS deployment in `deploy/`.
+> The original copyright notices and the LICENSE are kept. Source: https://github.com/hakgu6407-tech/marketing_postiz
+
+---
+
 <p align="center">
   <a href="https://postiz.com/" target="_blank">
   <picture>

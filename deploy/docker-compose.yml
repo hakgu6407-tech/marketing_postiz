@@ -78,6 +78,8 @@ services:
       - POSTGRES_SEEDS=postiz-postgres
       - DYNAMIC_CONFIG_FILE_PATH=config/dynamicconfig/development-sql.yaml
       - ENABLE_ES=false
+      # the sample Custom*Field attributes would use up the 3 Text slots Postiz needs
+      - SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES=true
       - TEMPORAL_NAMESPACE=default
     volumes:
       - ./dynamicconfig:/etc/temporal/config/dynamicconfig

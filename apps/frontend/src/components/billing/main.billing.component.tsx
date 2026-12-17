@@ -605,7 +605,7 @@ export const MainBillingComponent: FC<{
                 renewal?.unpaid
                   ? t(
                       'billing_cancel_unpaid_confirmation',
-                      'Your last payment did not go through, so cancelling takes effect immediately: you will lose access to Postiz as soon as you confirm, are you sure?'
+                      'Your last payment did not go through, so cancelling takes effect immediately: you will lose access to Prismo Forge as soon as you confirm, are you sure?'
                     )
                   : 'Are you sure you want to cancel your subscription?'
               }

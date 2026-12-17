@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useDecisionModal } from '@gitroom/frontend/components/layout/new-modal';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 
-// /oauth/hubspot/callback sends people here after they install the Postiz
+// /oauth/hubspot/callback sends people here after they install the Prismo Forge
 // app in HubSpot, and the calendar alone doesn't say what just happened
 export const HubspotInstalled: FC = () => {
   const installed = useSearchParams().get('hubspot') === 'installed';
@@ -21,7 +21,7 @@ export const HubspotInstalled: FC = () => {
     shown.current = true;
     (async () => {
       await modal.open({
-        title: t('hubspot_installed', 'Postiz is installed in HubSpot'),
+        title: t('hubspot_installed', 'Prismo Forge is installed in HubSpot'),
         onlyApprove: true,
         approveLabel: t('ok', 'OK'),
         description: t(
