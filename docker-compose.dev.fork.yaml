@@ -1,0 +1,8 @@
+# Fork-only override for local development (keeps docker-compose.dev.yaml untouched for upstream merges).
+# Usage: docker compose -f docker-compose.dev.yaml -f docker-compose.dev.fork.yaml up -d
+# Redis is moved to 6380 because a host Redis may already hold 6379.
+name: marketing-postiz
+services:
+  postiz-redis:
+    ports: !override
+      - 127.0.0.1:6380:6379
