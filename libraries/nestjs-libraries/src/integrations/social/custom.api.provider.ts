@@ -32,6 +32,7 @@ type CustomApiCredentials = {
   channelName: string;
   postUrl: string;
   profileUrl?: string;
+  logoUrl?: string;
   apiKey: string;
 };
 
@@ -127,6 +128,14 @@ export class CustomApiProvider
         optional: true,
       },
       {
+        key: 'logoUrl',
+        label: 'Logo URL (optional)',
+        validation: `/^(|https?:\\/\\/[^\\s]+)$/`,
+        type: 'text' as const,
+        hint: 'Picture of the channel, a square image looks best',
+        optional: true,
+      },
+      {
         key: 'apiKey',
         label: 'API key',
         validation: `/^.{3,}$/`,
@@ -144,6 +153,7 @@ export class CustomApiProvider
       channelName: (body.channelName || '').trim(),
       postUrl: (body.postUrl || '').trim(),
       profileUrl: (body.profileUrl || '').trim(),
+      logoUrl: (body.logoUrl || '').trim(),
       apiKey: (body.apiKey || '').trim(),
     };
   }
@@ -236,7 +246,7 @@ export class CustomApiProvider
       name: profile?.name
         ? `${credentials.channelName} · ${profile.name}`
         : credentials.channelName,
-      picture: profile?.avatarUrl || '',
+      picture: credentials.logoUrl || profile?.avatarUrl || '',
       username: profile?.username || credentials.channelName,
     };
   }

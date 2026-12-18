@@ -260,6 +260,9 @@ export const CustomVariables: FC<{
                     label=""
                     name={variable.key}
                     type={variable.type == 'text' ? 'text' : 'password'}
+                    autoComplete={
+                      variable.type == 'text' ? 'off' : 'new-password'
+                    }
                   />
                 </div>
               ) : (
@@ -267,6 +270,9 @@ export const CustomVariables: FC<{
                   label={variable.label}
                   name={variable.key}
                   type={variable.type == 'text' ? 'text' : 'password'}
+                  autoComplete={
+                    variable.type == 'text' ? 'off' : 'new-password'
+                  }
                 />
               )}
             </div>
