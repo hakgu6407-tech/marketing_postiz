@@ -373,6 +373,14 @@ export class PublicIntegrationsController {
       migrateTo || integration
     );
 
+    // an org API key is not a user, so it can't connect an admin-only channel
+    if (integrationProvider.adminOnly) {
+      throw new HttpException(
+        { msg: 'This integration can only be connected by an admin in the app' },
+        403
+      );
+    }
+
     if (integrationProvider.externalUrl) {
       throw new HttpException(
         {

@@ -19,6 +19,7 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import clsx from 'clsx';
 import { PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
 import copy from 'copy-to-clipboard';
+import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { capitalize } from 'lodash';
 const resolver = classValidatorResolver(ApiKeyDto);
 
@@ -490,6 +491,7 @@ export const AddProviderComponent: FC<{
     isExternal: boolean;
     isWeb3: boolean;
     isChromeExtension?: boolean;
+    adminOnly?: boolean;
     extensionCookies?: Array<{
       name: string;
       domain: string;
@@ -516,6 +518,8 @@ export const AddProviderComponent: FC<{
   const toaster = useToaster();
   const router = useRouter();
   const fetch = useFetch();
+  const user = useUser();
+  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
   const modal = useModals();
   const getSocialLink = useCallback(
     (
@@ -715,6 +719,7 @@ export const AddProviderComponent: FC<{
           )}
         >
           {social
+            .filter((item) => !item.adminOnly || isAdmin)
             .filter((item) => {
               if (!props.invite) {
                 return true;

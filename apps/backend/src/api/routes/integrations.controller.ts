@@ -8,6 +8,7 @@ import {
   Post,
   Put,
   Query,
+  HttpException,
 } from '@nestjs/common';
 import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
 import { IntegrationManager } from '@gitroom/nestjs-libraries/integrations/integration.manager';
@@ -273,6 +274,16 @@ export class IntegrationsController {
     const integrationProvider = this._integrationManager.getSocialIntegration(
       migrateTo || integration
     );
+
+    // @ts-ignore
+    const role = org?.users?.[0]?.role;
+    if (
+      integrationProvider.adminOnly &&
+      role !== 'ADMIN' &&
+      role !== 'SUPERADMIN'
+    ) {
+      throw new HttpException('Only admins can connect this channel', 403);
+    }
 
     if (integrationProvider.externalUrl && !externalUrl) {
       throw new Error('Missing external url');
