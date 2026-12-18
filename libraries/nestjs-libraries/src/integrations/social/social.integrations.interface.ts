@@ -250,7 +250,7 @@ export interface SocialProvider
   ): Promise<PendingCheckResponse>;
   isWeb3?: boolean;
   isChromeExtension?: boolean;
-  // only organization admins can connect it (fork: marketing_postiz)
+  // only platform admins (User.isSuperAdmin) can connect it (fork: marketing_postiz)
   adminOnly?: boolean;
   extensionCookies?: { name: string; domain: string }[];
   editor: 'none' | 'normal' | 'markdown' | 'html';
@@ -263,6 +263,7 @@ export interface SocialProvider
       validation: string;
       type: 'text' | 'password';
       hint?: string;
+      optional?: boolean;
     }[]
   >;
   name: string;

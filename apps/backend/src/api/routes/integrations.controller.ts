@@ -254,7 +254,8 @@ export class IntegrationsController {
     @Query('externalUrl') externalUrl: string,
     @Query('redirectUrl') redirectUrl: string,
     @Query('onboarding') onboarding: string,
-    @GetOrgFromRequest() org: Organization
+    @GetOrgFromRequest() org: Organization,
+    @GetUserFromRequest() user: User
   ) {
     if (
       !this._integrationManager
@@ -275,13 +276,7 @@ export class IntegrationsController {
       migrateTo || integration
     );
 
-    // @ts-ignore
-    const role = org?.users?.[0]?.role;
-    if (
-      integrationProvider.adminOnly &&
-      role !== 'ADMIN' &&
-      role !== 'SUPERADMIN'
-    ) {
+    if (integrationProvider.adminOnly && !user?.isSuperAdmin) {
       throw new HttpException('Only admins can connect this channel', 403);
     }
 

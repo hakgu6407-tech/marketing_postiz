@@ -124,6 +124,7 @@ export class CustomApiProvider
         validation: `/^(|https?:\\/\\/[^\\s]+)$/`,
         type: 'text' as const,
         hint: 'GET endpoint that returns { id, name, avatarUrl, username }',
+        optional: true,
       },
       {
         key: 'apiKey',
