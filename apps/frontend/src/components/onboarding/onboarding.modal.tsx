@@ -21,6 +21,7 @@ import {
   getMcpConfig,
   isChatOnlyMcpClient,
   isSelfHosted,
+  OFFICIAL_CONNECTORS_ENABLED,
   localCliSteps,
   McpAuth,
   McpClient,
@@ -311,7 +312,8 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
   const apiKey = user?.publicApi || '';
   const available = !!apiKey && !!user?.tier?.public_api;
   // the official connectors work for self-hosted installs too
-  const officialConnectors = billingEnabled || isSelfHosted;
+  const officialConnectors =
+    OFFICIAL_CONNECTORS_ENABLED && (billingEnabled || isSelfHosted);
 
   const { config, hint } =
     agent === apiTab

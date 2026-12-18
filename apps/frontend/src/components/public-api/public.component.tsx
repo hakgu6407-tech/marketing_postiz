@@ -64,6 +64,11 @@ export type McpAuth = 'oauth' | 'apikey';
 // Only the self-hosted docker images are built with a version
 export const isSelfHosted = !!process.env.NEXT_PUBLIC_VERSION;
 
+// Fork (marketing_postiz): the directory connectors are upstream Postiz's and
+// relay through mcp.postiz.com, so they stay hidden; clients connect straight
+// to this server's MCP URL instead
+export const OFFICIAL_CONNECTORS_ENABLED = false;
+
 // The directory listings behind the "Official connector" tab
 const officialConnectorClients = [
   'Claude',
@@ -316,7 +321,8 @@ const McpSection = ({
   const t = useT();
   const { billingEnabled } = useVariables();
   const [activeClient, setActiveClient] = useState<AnyMcpClient>('Claude');
-  const officialConnectors = billingEnabled || isSelfHosted;
+  const officialConnectors =
+    OFFICIAL_CONNECTORS_ENABLED && (billingEnabled || isSelfHosted);
   // the directory connectors come first wherever they work
   const tabs: Array<'official' | McpAuth> = officialConnectors
     ? ['official', 'oauth', 'apikey']
