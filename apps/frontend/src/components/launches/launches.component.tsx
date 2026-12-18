@@ -1,5 +1,7 @@
 'use client';
 
+import { APP_VERSION } from '@gitroom/frontend/app.version';
+
 import {
   AddProviderButton,
   CustomVariables,
@@ -791,11 +793,17 @@ export const LaunchesComponent = () => {
               {billingEnabled && user?.isLifetime && (
                 <div>{capitalize(user?.tier?.current || '')} tier</div>
               )}
-              <div>
-                {process.env.NEXT_PUBLIC_VERSION
-                  ? process.env.NEXT_PUBLIC_VERSION
-                  : ''}
-              </div>
+              {/* fork (marketing_postiz): the build passes the commit SHA as
+                  NEXT_PUBLIC_VERSION, so show the release number and keep the
+                  short SHA on hover */}
+              {!!process.env.NEXT_PUBLIC_VERSION && (
+                <div
+                  className="text-[12px] text-textItemBlur"
+                  title={process.env.NEXT_PUBLIC_VERSION.slice(0, 7)}
+                >
+                  {APP_VERSION}
+                </div>
+              )}
             </div>
           </div>
         </div>
