@@ -8,6 +8,7 @@ import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 import { AllProvidersSettings } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/all.providers.settings';
 import { Integration } from '@prisma/client';
 import { checkAuth } from '@gitroom/nestjs-libraries/chat/auth.context';
+import { getUserId } from '@gitroom/nestjs-libraries/chat/async.storage';
 import { POSTS_WIDGET_URI } from '@gitroom/nestjs-libraries/chat/ui/posts.widget';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -202,6 +203,11 @@ If validation fails, the result contains output.errors describing what to fix; t
         const organizationId = JSON.parse(
           (context?.requestContext as any)?.get('organization') as string
         ).id;
+        // Fork (marketing_postiz): the user scheduling it, from the in-app
+        // agent or an MCP OAuth token (an API key names no one)
+        const createdById =
+          ((context?.requestContext as any)?.get('userId') as string) ||
+          getUserId();
         const finalOutput = [];
 
         const integrations = {} as Record<string, Integration>;
@@ -309,7 +315,7 @@ If validation fails, the result contains output.errors describing what to fix; t
                 })),
               },
             ],
-          }, 'MCP');
+          }, 'MCP', false, createdById);
           // Same public preview page the calendar "Preview Post" button opens.
           finalOutput.push(
             ...output.map((p) => ({

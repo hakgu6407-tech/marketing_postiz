@@ -1,5 +1,9 @@
 import { createContext, FC, ReactNode, useContext } from 'react';
-import { Post } from '@prisma/client';
+import { Post as PrismaPost } from '@prisma/client';
+import type { PostCreator } from '@gitroom/frontend/components/launches/creation.method.badge';
+
+// fork (marketing_postiz): the editor also gets who created the post
+type Post = PrismaPost & { createdBy?: PostCreator };
 const ExistingDataContext = createContext({
   integration: '',
   group: undefined as undefined | string,

@@ -45,7 +45,10 @@ import { capitalize, sortBy } from 'lodash';
 import { SelectCustomer } from '@gitroom/frontend/components/launches/select.customer';
 import { CopilotPopup } from '@copilotkit/react-ui';
 import { DummyCodeComponent } from '@gitroom/frontend/components/new-launch/dummy.code.component';
-import { CreationMethodBadge } from '@gitroom/frontend/components/launches/creation.method.badge';
+import {
+  CreatedByLabel,
+  CreationMethodBadge,
+} from '@gitroom/frontend/components/launches/creation.method.badge';
 import {
   SettingsIcon,
   SettingsOutlineIcon,
@@ -1091,8 +1094,10 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
               {t('create_post_title', 'Create Post')}
               <CreationMethodBadge
                 creationMethod={existingData?.posts?.[0]?.creationMethod}
+                createdBy={existingData?.posts?.[0]?.createdBy}
                 size="sm"
               />
+              <CreatedByLabel createdBy={existingData?.posts?.[0]?.createdBy} />
             </div>
             <div className="flex-1 flex flex-col gap-[16px]">
               <div
@@ -1131,6 +1136,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                             creationMethod={
                               existingData?.posts?.[0]?.creationMethod
                             }
+                            createdBy={existingData?.posts?.[0]?.createdBy}
                             size="sm"
                           />
                         </div>

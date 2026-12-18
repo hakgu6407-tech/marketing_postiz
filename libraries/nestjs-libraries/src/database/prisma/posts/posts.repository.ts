@@ -257,6 +257,8 @@ export class PostsRepository {
       intervalInDays: true,
       group: true,
       creationMethod: true,
+      // Fork (marketing_postiz): who created it
+      createdBy: { select: { id: true, name: true, email: true } },
       settings: true,
       tags: {
         where: {
@@ -429,6 +431,8 @@ export class PostsRepository {
           intervalInDays: true,
           group: true,
           creationMethod: true,
+          // Fork (marketing_postiz): who created it
+          createdBy: { select: { id: true, name: true, email: true } },
           tags: {
             where: {
               tag: {
@@ -586,6 +590,8 @@ export class PostsRepository {
             group: true,
             integrationId: true,
             creationMethod: true,
+            // Fork (marketing_postiz): who created it
+            createdBy: { select: { id: true, name: true, email: true } },
             tags: {
               where: {
                 tag: {
@@ -651,6 +657,8 @@ export class PostsRepository {
       },
       include: {
         integration: true,
+        // Fork (marketing_postiz): who created it
+        createdBy: { select: { id: true, name: true, email: true } },
         tags: {
           where: {
             tag: {
@@ -895,7 +903,9 @@ export class PostsRepository {
     keepGroup = false,
     // Shared by the posts saved together for several channels, so opening one
     // of them in the editor brings the others.
-    batchId?: string
+    batchId?: string,
+    // Fork (marketing_postiz): who created it, kept on later edits
+    createdById?: string
   ) {
     const posts: Post[] = [];
     const uuid = uuidv4();
@@ -963,6 +973,9 @@ export class PostsRepository {
         intervalInDays: inter ? +inter : null,
         approvedSubmitForOrder: APPROVED_SUBMIT_FOR_ORDER.NO,
         ...(type === 'create' ? { creationMethod } : {}),
+        ...(type === 'create' && createdById
+          ? { createdBy: { connect: { id: createdById } } }
+          : {}),
         ...(state === 'update'
           ? {}
           : {

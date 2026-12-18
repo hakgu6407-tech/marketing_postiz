@@ -129,6 +129,8 @@ model User {
   sessionsValidAfter    DateTime?
   oauthAuthorizations   OAuthAuthorization[]
 
+  postsCreated          Post[]               @relation("PostCreatedBy")
+
   @@unique([email, providerName])
   @@index([providerId, providerName])
   @@index([lastReadNotifications])
@@ -498,6 +500,9 @@ model Post {
   submittedForOrganizationId String?
   approvedSubmitForOrder     APPROVED_SUBMIT_FOR_ORDER @default(NO)
   creationMethod             CreationMethod            @default(UNKNOWN)
+  // Fork (marketing_postiz): the user who created it (web editor, OAuth API
+  // or MCP); empty for API keys and system posts
+  createdById                String?
   lastMessageId              String?
   intervalInDays             Int?
   error                      String?
@@ -515,6 +520,7 @@ model Post {
   submittedForOrder          Orders?                   @relation(fields: [submittedForOrderId], references: [id])
   submittedForOrganization   Organization?             @relation("submittedForOrg", fields: [submittedForOrganizationId], references: [id])
   tags                       TagsPosts[]
+  createdBy                  User?                     @relation("PostCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([group])
   @@index([batchId])

@@ -1225,7 +1225,9 @@ export class PostsService {
     orgId: string,
     body: CreatePostDto,
     creationMethod: CreationMethod,
-    keepGroup = false
+    keepGroup = false,
+    // Fork (marketing_postiz): the user who created it, when one is known
+    createdById?: string
   ): Promise<any[]> {
     const postList = [];
     const batchId = uuidv4();
@@ -1291,7 +1293,8 @@ export class PostsService {
         creationMethod,
         body.inter,
         keepGroup,
-        batchId
+        batchId,
+        createdById
       );
 
       if (!posts?.length) {

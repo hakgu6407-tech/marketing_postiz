@@ -14,7 +14,8 @@ import {
   copilotRuntimeNodeHttpEndpoint,
 } from '@copilotkit/runtime';
 import { GetOrgFromRequest } from '@gitroom/nestjs-libraries/user/org.from.request';
-import { Organization } from '@prisma/client';
+import { Organization, User } from '@prisma/client';
+import { GetUserFromRequest } from '@gitroom/nestjs-libraries/user/user.from.request';
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { MastraAgent } from '@ag-ui/mastra';
 import { MastraService } from '@gitroom/nestjs-libraries/chat/mastra.service';
@@ -26,6 +27,8 @@ import { AuthorizationActions, Sections } from '@gitroom/backend/services/auth/p
 export type ChannelsContext = {
   integrations: string;
   organization: string;
+  // fork (marketing_postiz): the user the agent schedules posts for
+  userId: string;
   ui: string;
 };
 
@@ -72,7 +75,8 @@ export class CopilotController {
   async agent(
     @Req() req: Request,
     @Res() res: Response,
-    @GetOrgFromRequest() organization: Organization
+    @GetOrgFromRequest() organization: Organization,
+    @GetUserFromRequest() user: User
   ) {
     if (
       process.env.OPENAI_API_KEY === undefined ||
@@ -89,6 +93,8 @@ export class CopilotController {
     );
 
     requestContext.set('organization', JSON.stringify(organization));
+    // Fork (marketing_postiz): posts the agent schedules are credited to this user
+    requestContext.set('userId', user.id);
     requestContext.set('ui', 'true');
 
     const agents = MastraAgent.getLocalAgents({

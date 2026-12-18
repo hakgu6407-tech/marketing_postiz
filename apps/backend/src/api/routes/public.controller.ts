@@ -146,9 +146,9 @@ export class PublicController {
   @Get(`/posts/:id`)
   async getPreview(@Param('id') id: string) {
     // the batch only links the posts in the dashboard, it stays out of the
-    // public preview
+    // public preview, and so does who created it (fork: marketing_postiz)
     return (await this._postsService.getPostsRecursively(id, true)).map(
-      ({ childrenPost, batchId, automationId, ...p }) => ({
+      ({ childrenPost, batchId, automationId, createdById, ...p }) => ({
         ...p,
         ...(p.integration
           ? {

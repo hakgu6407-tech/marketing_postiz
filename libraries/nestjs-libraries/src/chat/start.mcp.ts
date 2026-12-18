@@ -63,6 +63,13 @@ export const startMcp = async (app: INestApplication) => {
   const loadToolsService = app.get(LoadToolsService, { strict: false });
   const mcpRelayService = app.get(McpRelayService, { strict: false });
 
+  // Fork (marketing_postiz): the user an OAuth token was granted by, so the
+  // posts it schedules are credited to them (API keys belong to no one)
+  const resolveUserId = async (token: string) =>
+    token.startsWith('pos_')
+      ? (await oauthService.getOrgByOAuthToken(token))?.userId
+      : undefined;
+
   const resolveAuth = async (token: string) => {
     if (token.startsWith('pos_')) {
       const authorization = await oauthService.getOrgByOAuthToken(token);
@@ -470,7 +477,8 @@ export const startMcp = async (app: INestApplication) => {
 
     endListenStream(req, res);
     fixAcceptHeader(req);
-    await runWithContext({ requestId: token!, auth, relay: relay || undefined }, async () => {
+    const userId = auth ? await resolveUserId(token!) : undefined;
+    await runWithContext({ requestId: token!, auth, relay: relay || undefined, userId }, async () => {
       await (relay ? selfHostedServer! : mcpServer).startHTTP({
         url: url,
         httpPath: url.pathname,
@@ -519,8 +527,9 @@ export const startMcp = async (app: INestApplication) => {
 
     endListenStream(req, res);
     fixAcceptHeader(req);
+    const userId = await resolveUserId(token);
     // @ts-ignore
-    await runWithContext({ requestId: token, auth: req.auth }, async () => {
+    await runWithContext({ requestId: token, auth: req.auth, userId }, async () => {
       await server.startHTTP({
         url,
         httpPath: url.pathname,

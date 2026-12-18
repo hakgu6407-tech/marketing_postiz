@@ -3,18 +3,31 @@ import clsx from 'clsx';
 
 type CreationMethod = 'UNKNOWN' | 'WEB' | 'API' | 'MCP' | 'AUTOPOST' | 'CLI';
 
+// Fork (marketing_postiz): who created the post
+export type PostCreator = {
+  name?: string | null;
+  email?: string | null;
+} | null;
+
+export const creatorName = (creator?: PostCreator) =>
+  creator?.name?.trim() || creator?.email || '';
+
 interface Props {
   creationMethod?: CreationMethod | string | null;
+  createdBy?: PostCreator;
   size?: 'xs' | 'sm' | 'md';
   className?: string;
   ringColor?: string;
 }
 
-const tooltipFor = (m: string) =>
-  m === 'AUTOPOST' ? 'Auto-posted by system' : `Created via ${m}`;
+const tooltipFor = (m: string, creator: string) =>
+  m === 'AUTOPOST'
+    ? 'Auto-posted by system'
+    : `Created via ${m}${creator ? ` by ${creator}` : ''}`;
 
 export const CreationMethodBadge: FC<Props> = ({
   creationMethod,
+  createdBy,
   size = 'xs',
   className,
   ringColor,
@@ -42,9 +55,27 @@ export const CreationMethodBadge: FC<Props> = ({
       )}
       style={ringColor ? { boxShadow: `0 0 0 2px ${ringColor}` } : undefined}
       data-tooltip-id="tooltip"
-      data-tooltip-content={tooltipFor(creationMethod)}
+      data-tooltip-content={tooltipFor(creationMethod, creatorName(createdBy))}
     >
       {creationMethod}
     </div>
+  );
+};
+
+// Fork (marketing_postiz): "by <name>" next to the badge, so who scheduled a
+// post shows without hovering
+export const CreatedByLabel: FC<{ createdBy?: PostCreator; className?: string }> = ({
+  createdBy,
+  className,
+}) => {
+  const name = creatorName(createdBy);
+  if (!name) return null;
+  return (
+    <span
+      className={clsx('text-[12px] font-[500] text-textItemBlur truncate', className)}
+      title={createdBy?.email || name}
+    >
+      by {name}
+    </span>
   );
 };

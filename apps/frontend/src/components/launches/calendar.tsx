@@ -55,7 +55,11 @@ import { MissingReleaseModal } from '@gitroom/frontend/components/launches/missi
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import i18next from 'i18next';
 import { AddEditModal } from '@gitroom/frontend/components/new-launch/add.edit.modal';
-import { CreationMethodBadge } from '@gitroom/frontend/components/launches/creation.method.badge';
+import {
+  CreationMethodBadge,
+  creatorName,
+  type PostCreator,
+} from '@gitroom/frontend/components/launches/creation.method.badge';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import copy from 'copy-to-clipboard';
@@ -1222,6 +1226,7 @@ export const CalendarItem: FC<{
     tags: {
       tag: Tags;
     }[];
+    createdBy?: PostCreator;
   };
 }> = memo((props) => {
   const t = useT();
@@ -1305,6 +1310,7 @@ export const CalendarItem: FC<{
         <div className="absolute -bottom-[4px] -right-[4px] z-10">
           <CreationMethodBadge
             creationMethod={post.creationMethod}
+            createdBy={post.createdBy}
             ringColor="var(--new-bgColor)"
           />
         </div>
@@ -1321,10 +1327,21 @@ export const CalendarItem: FC<{
         <div
           className={clsx(
             post?.tags?.[0]?.tag?.color ? 'text-shadow-tags' : '',
-            'group-hover:hidden cursor-pointer'
+            'group-hover:hidden cursor-pointer truncate'
           )}
+          title={
+            creatorName(post.createdBy)
+              ? `Created by ${creatorName(post.createdBy)}`
+              : undefined
+          }
         >
-          {post.tags.map((p) => p.tag.name).join(', ')}
+          {/* fork (marketing_postiz): who scheduled it, after the tags */}
+          {[
+            post.tags.map((p) => p.tag.name).join(', '),
+            creatorName(post.createdBy),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </div>
         {copyDebugJson && (
           <div

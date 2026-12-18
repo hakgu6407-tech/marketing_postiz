@@ -7,6 +7,8 @@ type Ctx = {
   auth: any; // replace with your org type if you have it, e.g. Organization
   // a self-hosted connection: where its tool calls are relayed to
   relay?: SelfHostedInstance & { id: string };
+  // Fork (marketing_postiz): the user behind an OAuth token (API keys have none)
+  userId?: string;
 };
 
 const als = new AsyncLocalStorage<Ctx>();
@@ -25,6 +27,10 @@ export function getAuth<T = any>(): T | undefined {
 
 export function getRequestId(): string | undefined {
   return als.getStore()?.requestId;
+}
+
+export function getUserId(): string | undefined {
+  return als.getStore()?.userId;
 }
 
 export function getRelay(): Ctx['relay'] {
