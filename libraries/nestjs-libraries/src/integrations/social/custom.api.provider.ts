@@ -28,7 +28,16 @@ const IMAGE_PATH = /\.(png|jpe?g|gif|webp)(\?.*)?$/i;
 //   Idempotency-Key: {post id}
 //   { id, title, content, html, images: [{ url, alt }], category }
 // and answers 200 or 201 with { id, url }.
-type CustomApiCredentials = {
+export type CustomField = {
+  key: string;
+  label: string;
+  validation: string;
+  type: 'text' | 'password';
+  hint?: string;
+  optional?: boolean;
+};
+
+export type CustomApiCredentials = {
   channelName: string;
   postUrl: string;
   profileUrl?: string;
@@ -103,7 +112,7 @@ export class CustomApiProvider
     return undefined;
   }
 
-  async customFields() {
+  async customFields(): Promise<CustomField[]> {
     return [
       {
         key: 'channelName',
@@ -144,7 +153,7 @@ export class CustomApiProvider
     ];
   }
 
-  private parseCredentials(token: string): CustomApiCredentials {
+  protected parseCredentials(token: string): CustomApiCredentials {
     const body = JSON.parse(
       Buffer.from(token, 'base64').toString()
     ) as CustomApiCredentials;

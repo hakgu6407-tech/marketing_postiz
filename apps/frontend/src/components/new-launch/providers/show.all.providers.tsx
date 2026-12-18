@@ -187,6 +187,10 @@ export const Providers = [
     identifier: 'custom-api',
     component: CustomApiProvider,
   },
+  {
+    identifier: 'gts',
+    component: CustomApiProvider,
+  },
 ];
 export const ShowAllProviders = forwardRef((props, ref) => {
   const { date, current, global, selectedIntegrations, allIntegrations } =

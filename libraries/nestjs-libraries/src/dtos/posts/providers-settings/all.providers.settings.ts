@@ -65,7 +65,8 @@ export type AllProvidersSettings =
   | ProviderExtension<'mewe', MeweDto>
   | ProviderExtension<'tumblr', TumblrDto>
   | ProviderExtension<'whop', WhopDto>
-  | ProviderExtension<'custom-api', CustomApiDto>;
+  | ProviderExtension<'custom-api', CustomApiDto>
+  | ProviderExtension<'gts', CustomApiDto>;
 
 type None = NonNullable<unknown>;
 
@@ -107,6 +108,7 @@ export const allProviders = (setEmpty?: any) => {
     { value: MeweDto, name: 'mewe' },
     { value: TumblrDto, name: 'tumblr' },
     { value: CustomApiDto, name: 'custom-api' },
+    { value: CustomApiDto, name: 'gts' },
   ].filter((f) => f.value);
 };
 

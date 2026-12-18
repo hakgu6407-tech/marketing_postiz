@@ -7,6 +7,7 @@ import { LinkedinProvider } from '@gitroom/nestjs-libraries/integrations/social/
 import { RedditProvider } from '@gitroom/nestjs-libraries/integrations/social/reddit.provider';
 import { DevToProvider } from '@gitroom/nestjs-libraries/integrations/social/dev.to.provider';
 import { CustomApiProvider } from '@gitroom/nestjs-libraries/integrations/social/custom.api.provider';
+import { GtsProvider } from '@gitroom/nestjs-libraries/integrations/social/gts.provider';
 import { HashnodeProvider } from '@gitroom/nestjs-libraries/integrations/social/hashnode.provider';
 import { MediumProvider } from '@gitroom/nestjs-libraries/integrations/social/medium.provider';
 import { FacebookProvider } from '@gitroom/nestjs-libraries/integrations/social/facebook.provider';
@@ -77,6 +78,7 @@ export const socialIntegrationList: Array<SocialAbstract & SocialProvider> = [
   new SkoolProvider(),
   new MeweProvider(),
   new TumblrProvider(),
+  new GtsProvider(),
   new CustomApiProvider(),
   // new MastodonCustomProvider(),
 ];
