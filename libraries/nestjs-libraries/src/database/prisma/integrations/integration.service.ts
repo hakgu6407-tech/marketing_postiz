@@ -312,6 +312,12 @@ export class IntegrationService {
     const from = dayjs(startDate).toDate();
     const to = dayjs(endDate).toDate();
 
+    // a calendar shows at most a month and a half, a wider range would only
+    // fan out requests to the services
+    if (!(from < to) || dayjs(to).diff(from, 'day') > 45) {
+      throw new HttpException('Invalid range', HttpStatus.BAD_REQUEST);
+    }
+
     const channels = (
       await this._integrationRepository.getIntegrationsList(org)
     ).filter(
@@ -325,7 +331,10 @@ export class IntegrationService {
 
     return Promise.all(
       channels.map(async (channel) => {
-        const cacheKey = `external-posts:${channel.id}:${from.toISOString()}:${to.toISOString()}`;
+        // a reconnect (new key or URLs) changes updatedAt, so it skips the cache
+        const cacheKey = `external-posts:${channel.id}:${dayjs(
+          channel.updatedAt
+        ).valueOf()}:${from.toISOString()}:${to.toISOString()}`;
         const cached = await ioRedis.get(cacheKey);
         if (cached) {
           return JSON.parse(cached);

@@ -52,6 +52,7 @@ import { extend } from 'dayjs';
 import { isUSCitizen } from './helpers/isuscitizen.utils';
 import {
   ExternalCalendarItem,
+  useExternalPosts,
   useExternalPostsForCell,
 } from '@gitroom/frontend/components/launches/external.posts';
 import { StatisticsModal } from '@gitroom/frontend/components/launches/statistics';
@@ -439,6 +440,7 @@ const DaySlotColumn: FC<{ option: any[]; startDate: string }> = memo(
 export const DayView = () => {
   const calendar = useCalendar();
   const { integrations, posts, postDates, startDate } = calendar;
+  const externalPosts = useExternalPosts();
 
   // Set dayjs locale based on current language
   const currentLanguage = i18next.resolvedLanguage || 'en';
@@ -465,6 +467,20 @@ export const DayView = () => {
           time: date.hour() * 60 + date.minute(),
         };
       });
+    // fork (marketing_postiz): a channel's own posts on its service get a slot
+    // too, or one at an unusual minute would have no row to show in
+    const externalSlots = externalPosts
+      .filter(
+        ({ date }) => date.format('YYYY-MM-DD') === day.format('YYYY-MM-DD')
+      )
+      .map(({ date, integration }) => ({
+        integration: [integration],
+        image: integration.picture || '',
+        identifier: integration.identifier || '',
+        id: integration.id,
+        name: integration.name,
+        time: date.hour() * 60 + date.minute(),
+      }));
     // posting times are minutes of the UTC day, moved to the clock of the day
     // in view (on a DST change day, the ones before the change are an hour off)
     const offset = day.hour(12).utcOffset();
@@ -473,6 +489,7 @@ export const DayView = () => {
         groupBy(
           [
             ...createdPosts,
+            ...externalSlots,
             ...integrations.flatMap((p) =>
               p.time.flatMap((t) => ({
                 integration: p,
@@ -489,7 +506,7 @@ export const DayView = () => {
       ),
       (p) => p[0].time
     );
-  }, [integrations, posts, postDates, startDate]);
+  }, [integrations, posts, postDates, startDate, externalPosts]);
 
   // the now line goes right before the first upcoming slot, only on today
   const now = useNow();

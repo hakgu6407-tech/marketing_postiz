@@ -17,17 +17,7 @@ import {
 } from '@gitroom/frontend/components/layout/set.timezone';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { isUSCitizen } from '@gitroom/frontend/components/launches/helpers/isuscitizen.utils';
-
-export type ExternalPost = {
-  id: string;
-  type: string;
-  title: string;
-  url: string;
-  status: 'scheduled' | 'published';
-  publishAt: string;
-  hidden?: boolean;
-  hiddenReason?: string | null;
-};
+import { ExternalPost } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
 
 type ExternalPostsResponse = Array<{
   integrationId: string;
@@ -48,10 +38,19 @@ const useExternalPostsData = () => {
     [startDate, endDate]
   );
 
+  // the dates are moved to the user's timezone once here, not in every cell
   const load = useCallback(async () => {
-    return (await (
+    const data = (await (
       await fetch(`/integrations/external-posts?${params}`)
     ).json()) as ExternalPostsResponse;
+
+    return (Array.isArray(data) ? data : []).flatMap((channel) =>
+      (channel.posts || []).map((post) => ({
+        integrationId: channel.integrationId,
+        post,
+        date: fromUtc(post.publishAt),
+      }))
+    );
   }, [params]);
 
   return useSWR(display !== 'list' ? `external-posts-${params}` : null, load, {
@@ -62,25 +61,37 @@ const useExternalPostsData = () => {
   });
 };
 
-// the external posts of one calendar cell, with the time in the user's zone
-export const useExternalPostsForCell = (getDate: dayjs.Dayjs) => {
+// the external posts of the channels in view: the customer and the channel
+// filters apply to them like to the calendar's own posts
+export const useExternalPosts = () => {
   const { data } = useExternalPostsData();
-  const { display, integrations } = useCalendar();
+  const { integrations, customer, selectedChannels } = useCalendar();
+
+  return useMemo(
+    () =>
+      (data || []).flatMap((item) => {
+        const integration = integrations.find(
+          (p) => p.id === item.integrationId
+        );
+        if (
+          !integration ||
+          (customer && integration.customer?.id !== customer) ||
+          (selectedChannels && !selectedChannels.includes(integration.id))
+        ) {
+          return [];
+        }
+        return [{ post: item.post, date: item.date, integration }];
+      }),
+    [data, integrations, customer, selectedChannels]
+  );
+};
+
+// the external posts of one calendar cell
+export const useExternalPostsForCell = (getDate: dayjs.Dayjs) => {
+  const all = useExternalPosts();
+  const { display } = useCalendar();
 
   return useMemo(() => {
-    const all = (Array.isArray(data) ? data : []).flatMap((channel) => {
-      const integration = integrations.find(
-        (p) => p.id === channel.integrationId
-      );
-      if (!integration) {
-        return [];
-      }
-      return (channel.posts || []).map((post) => ({
-        post,
-        integration,
-        date: fromUtc(post.publishAt),
-      }));
-    });
 
     if (display === 'week') {
       const start = getDate.startOf('hour').valueOf();
@@ -93,13 +104,7 @@ export const useExternalPostsForCell = (getDate: dayjs.Dayjs) => {
     const format = display === 'day' ? 'YYYY-MM-DD HH:mm' : 'DD/MM/YYYY';
     const cell = getDate.format(format);
     return all.filter((p) => p.date.format(format) === cell);
-  }, [data, integrations, display, getDate]);
-};
-
-const hiddenLabel: Record<string, string> = {
-  post: 'Hidden by review',
-  category: 'Category hidden',
-  blog: 'Blog not public',
+  }, [all, display, getDate]);
 };
 
 export const ExternalCalendarItem: FC<{
@@ -113,9 +118,17 @@ export const ExternalCalendarItem: FC<{
     post.status === 'scheduled'
       ? t('external_post_scheduled', 'Scheduled')
       : t('external_post_published', 'Published');
+  const hiddenLabel =
+    post.hiddenReason === 'post'
+      ? t('external_post_hidden_review', 'Hidden by review')
+      : post.hiddenReason === 'category'
+      ? t('external_post_hidden_category', 'Category hidden')
+      : post.hiddenReason === 'blog'
+      ? t('external_post_hidden_blog', 'Blog not public')
+      : t('external_post_hidden', 'Hidden');
   const tooltip = [
     `${integration.name} · ${label}`,
-    post.hidden ? hiddenLabel[post.hiddenReason || ''] || 'Hidden' : '',
+    post.hidden ? hiddenLabel : '',
   ]
     .filter(Boolean)
     .join(' · ');

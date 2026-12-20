@@ -1181,5 +1181,9 @@
   "go_to_dashboard": "Go to dashboard",
   "account_already_deleted": "This account has already been deleted.",
   "external_post_scheduled": "Scheduled",
-  "external_post_published": "Published"
+  "external_post_published": "Published",
+  "external_post_hidden_review": "Hidden by review",
+  "external_post_hidden_category": "Category hidden",
+  "external_post_hidden_blog": "Blog not public",
+  "external_post_hidden": "Hidden"
 }

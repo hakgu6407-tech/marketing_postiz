@@ -1179,5 +1179,9 @@
   "go_to_dashboard": "대시보드로 이동",
   "account_already_deleted": "이 계정은 이미 삭제되었습니다.",
   "external_post_scheduled": "예약게시",
-  "external_post_published": "게시됨"
+  "external_post_published": "게시됨",
+  "external_post_hidden_review": "검토로 숨겨짐",
+  "external_post_hidden_category": "숨긴 카테고리",
+  "external_post_hidden_blog": "비공개 블로그",
+  "external_post_hidden": "숨겨짐"
 }

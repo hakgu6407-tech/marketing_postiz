@@ -196,7 +196,11 @@ export class CustomApiProvider
       return 'Invalid credentials';
     }
 
-    if (!credentials.channelName || !credentials.postUrl || !credentials.apiKey) {
+    if (
+      !credentials.channelName ||
+      !credentials.postUrl ||
+      !credentials.apiKey
+    ) {
       return 'Channel name, Post URL and API key are required';
     }
 
@@ -395,15 +399,24 @@ export class CustomApiProvider
       })
     );
 
-    return pages.flat().map((post) => ({
-      id: String(post.id),
-      type: String(post.type || ''),
-      title: String(post.title || ''),
-      url: String(post.url || ''),
-      status: post.status === 'scheduled' ? 'scheduled' : 'published',
-      publishAt: String(post.publishAt),
-      hidden: !!post.hidden,
-      hiddenReason: post.hiddenReason || null,
-    }));
+    // only what the calendar can place and open safely
+    return pages
+      .flat()
+      .filter(
+        (post) =>
+          post?.id &&
+          /^https?:\/\//i.test(String(post.url || '')) &&
+          dayjs(post.publishAt).isValid()
+      )
+      .map((post) => ({
+        id: String(post.id),
+        type: String(post.type || ''),
+        title: String(post.title || ''),
+        url: String(post.url || ''),
+        status: post.status === 'scheduled' ? 'scheduled' : 'published',
+        publishAt: String(post.publishAt),
+        hidden: !!post.hidden,
+        hiddenReason: post.hiddenReason || null,
+      }));
   }
 }
