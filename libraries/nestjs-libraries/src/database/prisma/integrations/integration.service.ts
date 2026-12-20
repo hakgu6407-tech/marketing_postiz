@@ -9,6 +9,7 @@ import { IntegrationRepository } from '@gitroom/nestjs-libraries/database/prisma
 import { IntegrationManager } from '@gitroom/nestjs-libraries/integrations/integration.manager';
 import {
   AnalyticsData,
+  ExternalPost,
   SocialProvider,
 } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
 import { Integration, Organization } from '@prisma/client';
@@ -301,6 +302,76 @@ export class IntegrationService {
 
   getIntegrationsList(org: string) {
     return this._integrationRepository.getIntegrationsList(org);
+  }
+
+  // fork (marketing_postiz): posts the channels' accounts made on their own
+  // services, for the calendar. Read live (never stored, so nothing can
+  // publish them) and cached a few minutes per channel and range. A channel
+  // that fails only drops its own posts.
+  async externalPosts(org: string, startDate: string, endDate: string) {
+    const from = dayjs(startDate).toDate();
+    const to = dayjs(endDate).toDate();
+
+    const channels = (
+      await this._integrationRepository.getIntegrationsList(org)
+    ).filter(
+      (channel) =>
+        !channel.disabled &&
+        !channel.refreshNeeded &&
+        !!this._integrationManager.getSocialIntegration(
+          channel.providerIdentifier
+        )?.externalPosts
+    );
+
+    return Promise.all(
+      channels.map(async (channel) => {
+        const cacheKey = `external-posts:${channel.id}:${from.toISOString()}:${to.toISOString()}`;
+        const cached = await ioRedis.get(cacheKey);
+        if (cached) {
+          return JSON.parse(cached);
+        }
+
+        const provider = this._integrationManager.getSocialIntegration(
+          channel.providerIdentifier
+        );
+
+        let result: {
+          integrationId: string;
+          posts: ExternalPost[];
+          error?: 'reconnect' | 'failed';
+        };
+        try {
+          const full = await this._integrationRepository.getIntegrationById(
+            org,
+            channel.id
+          );
+          result = {
+            integrationId: channel.id,
+            posts: await provider.externalPosts!(full!.token, from, to),
+          };
+        } catch (err: any) {
+          console.log(
+            `External posts failed for channel ${channel.id}:`,
+            err?.message || err
+          );
+          result = {
+            integrationId: channel.id,
+            posts: [],
+            error: err instanceof RefreshToken ? 'reconnect' : 'failed',
+          };
+        }
+
+        // a failure is kept shorter, so a hiccup clears soon
+        await ioRedis.set(
+          cacheKey,
+          JSON.stringify(result),
+          'EX',
+          result.error ? 60 : 300
+        );
+
+        return result;
+      })
+    );
   }
 
   getChannelHealth(org: string, includeDeleted = false) {

@@ -50,6 +50,10 @@ import {
 } from '@gitroom/frontend/components/ui/platform.icon.component';
 import { extend } from 'dayjs';
 import { isUSCitizen } from './helpers/isuscitizen.utils';
+import {
+  ExternalCalendarItem,
+  useExternalPostsForCell,
+} from '@gitroom/frontend/components/launches/external.posts';
 import { StatisticsModal } from '@gitroom/frontend/components/launches/statistics';
 import { MissingReleaseModal } from '@gitroom/frontend/components/launches/missing-release.modal';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
@@ -822,6 +826,7 @@ export const CalendarColumn: FC<{
       (post) => postDates.get(post).format(format) === cell
     );
   }, [posts, postDates, display, getDate]);
+  const externalPosts = useExternalPostsForCell(getDate);
   const [showAll, setShowAll] = useState(false);
   const showAllFunc = useCallback(() => {
     setShowAll(true);
@@ -1058,7 +1063,10 @@ export const CalendarColumn: FC<{
           className={clsx(
             'flex-col text-[12px] pointer w-full flex scrollbar scrollbar-thumb-tableBorder scrollbar-track-secondary',
             isBeforeNow ? 'flex-1' : 'cursor-pointer',
-            isBeforeNow && postList.length === 0 && 'col-calendar',
+            isBeforeNow &&
+              postList.length === 0 &&
+              externalPosts.length === 0 &&
+              'col-calendar',
             // the "Date passed" hint is wider than a phone month cell
             display === 'month' && 'mobile:before:hidden'
           )}
@@ -1068,6 +1076,19 @@ export const CalendarColumn: FC<{
               <div className="h-full w-full bg-newSettings rounded-[10px]" />
             </div>
           )}
+          {externalPosts.map(({ post, integration, date }) => (
+            <div
+              key={`external-${integration.id}-${post.id}`}
+              className="p-[5px] w-full"
+            >
+              <ExternalCalendarItem
+                post={post}
+                date={date}
+                integration={integration}
+                display={display as 'day' | 'week' | 'month'}
+              />
+            </div>
+          ))}
           {list.map((post) => (
             <div
               key={post.id}

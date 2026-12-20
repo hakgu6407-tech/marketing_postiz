@@ -252,6 +252,10 @@ export interface SocialProvider
   isChromeExtension?: boolean;
   // only platform admins (User.isSuperAdmin) can connect it (fork: marketing_postiz)
   adminOnly?: boolean;
+  // posts the account made on the service itself, shown read-only in the
+  // calendar (fork: marketing_postiz). Throws RefreshToken when the service
+  // rejects the token.
+  externalPosts?(token: string, from: Date, to: Date): Promise<ExternalPost[]>;
   extensionCookies?: { name: string; domain: string }[];
   editor: 'none' | 'normal' | 'markdown' | 'html';
   inlineImages?: (settings?: any) => boolean;
@@ -342,3 +346,15 @@ export interface AutomationComment {
   postId: string;
   senderId: string;
 }
+
+// fork (marketing_postiz): a post that lives on the service, not in Postiz
+export type ExternalPost = {
+  id: string;
+  type: string;
+  title: string;
+  url: string;
+  status: 'scheduled' | 'published';
+  publishAt: string;
+  hidden?: boolean;
+  hiddenReason?: string | null;
+};

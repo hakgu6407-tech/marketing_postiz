@@ -1179,5 +1179,7 @@
   "account_deleted": "Your account has been deleted.",
   "could_not_delete_account": "Could not delete your account",
   "go_to_dashboard": "Go to dashboard",
-  "account_already_deleted": "This account has already been deleted."
+  "account_already_deleted": "This account has already been deleted.",
+  "external_post_scheduled": "Scheduled",
+  "external_post_published": "Published"
 }

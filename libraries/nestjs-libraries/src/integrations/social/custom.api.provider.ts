@@ -1,11 +1,13 @@
 import {
   AuthTokenDetails,
+  ExternalPost,
   PostDetails,
   PostResponse,
   SocialProvider,
 } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
 import {
   BadBody,
+  RefreshToken,
   SocialAbstract,
 } from '@gitroom/nestjs-libraries/integrations/social.abstract';
 import dayjs from 'dayjs';
@@ -28,6 +30,9 @@ const IMAGE_PATH = /\.(png|jpe?g|gif|webp)(\?.*)?$/i;
 //   Idempotency-Key: {post id}
 //   { id, title, content, html, images: [{ url, alt }], category }
 // and answers 200 or 201 with { id, url }.
+// With a posts list URL, the calendar also shows the account's own posts:
+//   GET {listUrl}?from=<ISO>&to=<ISO>  (to excluded, at most 62 days)
+//   -> { posts: [{ id, type, title, url, status, publishAt, hidden, hiddenReason }] }
 export type CustomField = {
   key: string;
   label: string;
@@ -42,8 +47,11 @@ export type CustomApiCredentials = {
   postUrl: string;
   profileUrl?: string;
   logoUrl?: string;
+  listUrl?: string;
   apiKey: string;
 };
+
+const LIST_MAX_DAYS = 62;
 
 const URL_VALIDATION = `/^https?:\\/\\/[^\\s]+$/`;
 
@@ -137,6 +145,14 @@ export class CustomApiProvider
         optional: true,
       },
       {
+        key: 'listUrl',
+        label: 'Posts list URL (optional)',
+        validation: `/^(|https?:\\/\\/[^\\s]+)$/`,
+        type: 'text' as const,
+        hint: 'GET endpoint listing the account posts, shown in the calendar',
+        optional: true,
+      },
+      {
         key: 'logoUrl',
         label: 'Logo URL (optional)',
         validation: `/^(|https?:\\/\\/[^\\s]+)$/`,
@@ -163,6 +179,7 @@ export class CustomApiProvider
       postUrl: (body.postUrl || '').trim(),
       profileUrl: (body.profileUrl || '').trim(),
       logoUrl: (body.logoUrl || '').trim(),
+      listUrl: (body.listUrl || '').trim(),
       apiKey: (body.apiKey || '').trim(),
     };
   }
@@ -314,5 +331,79 @@ export class CustomApiProvider
         releaseURL: result?.url || '',
       },
     ];
+  }
+
+  async externalPosts(
+    token: string,
+    from: Date,
+    to: Date
+  ): Promise<ExternalPost[]> {
+    const credentials = this.parseCredentials(token);
+    if (!credentials.listUrl) {
+      return [];
+    }
+
+    // the service answers at most LIST_MAX_DAYS per request
+    const ranges: { from: Date; to: Date }[] = [];
+    for (
+      let start = dayjs(from);
+      start.isBefore(to);
+      start = start.add(LIST_MAX_DAYS, 'day')
+    ) {
+      const end = Math.min(
+        start.add(LIST_MAX_DAYS, 'day').valueOf(),
+        to.getTime()
+      );
+      ranges.push({ from: start.toDate(), to: new Date(end) });
+    }
+
+    const pages = await Promise.all(
+      ranges.map(async (range) => {
+        const url = new URL(credentials.listUrl!);
+        url.searchParams.set('from', range.from.toISOString());
+        url.searchParams.set('to', range.to.toISOString());
+
+        // Direct fetch (not `this.fetch`): the calendar is not a Temporal
+        // activity, and a slow service must not hold it
+        const response = await fetch(url.toString(), {
+          headers: {
+            Authorization: `Bearer ${credentials.apiKey}`,
+            Accept: 'application/json',
+          },
+          signal: AbortSignal.timeout(5000),
+          // @ts-ignore - undici-only option; blocks SSRF to internal IPs
+          dispatcher: getSsrfSafeDispatcher(),
+        });
+
+        if (response.status === 401) {
+          throw new RefreshToken(
+            this.identifier,
+            '{}',
+            '{}',
+            'The service rejected the API key'
+          );
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            `Posts list failed for ${url.host} (HTTP ${response.status})`
+          );
+        }
+
+        const data = await response.json();
+        return (Array.isArray(data?.posts) ? data.posts : []) as any[];
+      })
+    );
+
+    return pages.flat().map((post) => ({
+      id: String(post.id),
+      type: String(post.type || ''),
+      title: String(post.title || ''),
+      url: String(post.url || ''),
+      status: post.status === 'scheduled' ? 'scheduled' : 'published',
+      publishAt: String(post.publishAt),
+      hidden: !!post.hidden,
+      hiddenReason: post.hiddenReason || null,
+    }));
   }
 }

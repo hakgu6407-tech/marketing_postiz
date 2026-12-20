@@ -1177,5 +1177,7 @@
   "account_deleted": "계정이 삭제되었습니다.",
   "could_not_delete_account": "계정을 삭제하지 못했습니다.",
   "go_to_dashboard": "대시보드로 이동",
-  "account_already_deleted": "이 계정은 이미 삭제되었습니다."
+  "account_already_deleted": "이 계정은 이미 삭제되었습니다.",
+  "external_post_scheduled": "예약게시",
+  "external_post_published": "게시됨"
 }
