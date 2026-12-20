@@ -37,6 +37,9 @@ export class GtsProvider extends CustomApiProvider {
       channelName: 'GTS',
       postUrl: `${GTS_API_URL}/api/integrations/posts`,
       profileUrl: `${GTS_API_URL}/api/integrations/me`,
+      // the same address read with GET lists the member's blog posts for the
+      // calendar (scheduled and published)
+      listUrl: `${GTS_API_URL}/api/integrations/posts`,
       // empty, so the channel picture is the member's own profile picture;
       // the GTS mark shows as the small platform badge (icons/platforms/gts.png)
       logoUrl: '',
