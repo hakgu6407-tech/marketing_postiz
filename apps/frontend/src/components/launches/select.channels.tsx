@@ -10,6 +10,28 @@ import { Checkbox } from '@gitroom/react/form/checkbox';
 import { FilterIcon } from '@gitroom/frontend/components/ui/icons';
 import { Check } from '@gitroom/frontend/components/launches/tags.component';
 import { IntegrationListRow } from '@gitroom/frontend/components/new-launch/picks.socials.component';
+import useSWR from 'swr';
+import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
+
+// fork (marketing_postiz): the providers' display names, for the platform
+// filter (e.g. "Instagram (Standalone)" for instagram-standalone)
+const useProviderNames = () => {
+  const fetch = useFetch();
+  const load = useCallback(async () => {
+    const { social } = await (await fetch('/integrations')).json();
+    return ((social || []) as { identifier: string; name: string }[]).reduce(
+      (all, p) => ({ ...all, [p.identifier]: p.name }),
+      {} as Record<string, string>
+    );
+  }, []);
+  return useSWR('provider-names', load, {
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    revalidateIfStale: false,
+    fallbackData: {} as Record<string, string>,
+  });
+};
 
 export const SelectChannels: FC<{
   list?: boolean;
@@ -33,6 +55,35 @@ export const SelectChannels: FC<{
 
   const selectedIds = selectedChannels ?? channels.map((c) => c.id);
   const allSelected = channels.every((c) => selectedIds.includes(c.id));
+
+  // fork (marketing_postiz): a platform selects or clears all its channels at
+  // once, shown only when there is more than one platform
+  const { data: providerNames } = useProviderNames();
+  const platforms = useMemo(
+    () =>
+      uniqBy(channels, (c) => c.identifier).map((c) => {
+        const ids = channels
+          .filter((p) => p.identifier === c.identifier)
+          .map((p) => p.id);
+        return {
+          identifier: c.identifier,
+          name: providerNames?.[c.identifier] || c.identifier,
+          ids,
+          selected: ids.every((id) => selectedIds.includes(id)),
+        };
+      }),
+    [channels, providerNames, selectedIds]
+  );
+
+  const togglePlatform = useCallback(
+    (platform: { ids: string[]; selected: boolean }) => () => {
+      const next = platform.selected
+        ? selectedIds.filter((id) => !platform.ids.includes(id))
+        : [...new Set([...selectedIds, ...platform.ids])];
+      setSelectedChannels(next.length === channels.length ? null : next);
+    },
+    [selectedIds, channels]
+  );
 
   const openClose = useCallback(() => {
     if (open) {
@@ -83,6 +134,25 @@ export const SelectChannels: FC<{
           </div>
           <Check onChange={() => {}} value={allSelected} />
         </div>
+        {platforms.length > 1 &&
+          platforms.map((platform) => (
+            <div
+              key={platform.identifier}
+              onClick={togglePlatform(platform)}
+              className="flex items-center gap-[12px] py-[8px] cursor-pointer select-none"
+            >
+              <PlatformIcon identifier={platform.identifier} size={24} />
+              <div className="flex-1 text-[14px]">
+                {platform.name} ({platform.ids.length})
+              </div>
+              <Check onChange={() => {}} value={platform.selected} />
+            </div>
+          ))}
+        {platforms.length > 1 && (
+          <div className="text-[14px] font-[600] text-textItemBlur pt-[8px]">
+            {t('channels', 'Channels')}
+          </div>
+        )}
         {channels.map((p) => (
           <IntegrationListRow
             key={p.id}
@@ -111,7 +181,7 @@ export const SelectChannels: FC<{
       {open && (
         <div
           style={pos}
-          className="flex flex-col fixed py-[12px] bg-newBgColorInner menu-shadow min-w-[250px] max-h-[320px] overflow-y-auto"
+          className="flex flex-col fixed py-[12px] bg-newBgColorInner menu-shadow min-w-[250px] max-h-[420px] overflow-y-auto"
         >
           <div className="p-[12px] hover:bg-newBgColor text-[14px] font-[600] flex items-center">
             <Checkbox
@@ -121,6 +191,32 @@ export const SelectChannels: FC<{
               label={t('select_all', 'Select all')}
             />
           </div>
+          {platforms.length > 1 && (
+            <>
+              <div className="px-[12px] pt-[8px] text-[12px] text-textItemBlur">
+                {t('platforms', 'Platforms')}
+              </div>
+              {platforms.map((platform) => (
+                <div
+                  key={platform.identifier}
+                  className="p-[12px] hover:bg-newBgColor text-[14px] font-[500] flex items-center gap-[10px]"
+                >
+                  <Checkbox
+                    disableForm={true}
+                    checked={platform.selected}
+                    onChange={togglePlatform(platform)}
+                  />
+                  <PlatformIcon identifier={platform.identifier} size={24} />
+                  <div className="truncate">
+                    {platform.name} ({platform.ids.length})
+                  </div>
+                </div>
+              ))}
+              <div className="px-[12px] pt-[8px] text-[12px] text-textItemBlur">
+                {t('channels', 'Channels')}
+              </div>
+            </>
+          )}
           {channels.map((p) => (
             <div
               key={p.id}
