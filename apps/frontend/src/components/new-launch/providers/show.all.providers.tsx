@@ -41,6 +41,7 @@ import WhopProvider from '@gitroom/frontend/components/new-launch/providers/whop
 import MeweProvider from '@gitroom/frontend/components/new-launch/providers/mewe/mewe.provider';
 import TumblrProvider from '@gitroom/frontend/components/new-launch/providers/tumblr/tumblr.provider';
 import CustomApiProvider from '@gitroom/frontend/components/new-launch/providers/custom-api/custom.api.provider';
+import GtsProvider from '@gitroom/frontend/components/new-launch/providers/gts/gts.provider';
 
 export const Providers = [
   {
@@ -189,7 +190,7 @@ export const Providers = [
   },
   {
     identifier: 'gts',
-    component: CustomApiProvider,
+    component: GtsProvider,
   },
 ];
 export const ShowAllProviders = forwardRef((props, ref) => {

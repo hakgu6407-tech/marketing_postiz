@@ -15,6 +15,7 @@ import { IsIn } from 'class-validator';
 import { MediumSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/medium.settings.dto';
 import { DevToSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/dev.to.settings.dto';
 import { CustomApiDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/custom.api.dto';
+import { GtsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/gts.dto';
 import { HashnodeSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/hashnode.settings.dto';
 import { WordpressDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/wordpress.dto';
 import { ListmonkDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/listmonk.dto';
@@ -66,7 +67,7 @@ export type AllProvidersSettings =
   | ProviderExtension<'tumblr', TumblrDto>
   | ProviderExtension<'whop', WhopDto>
   | ProviderExtension<'custom-api', CustomApiDto>
-  | ProviderExtension<'gts', CustomApiDto>;
+  | ProviderExtension<'gts', GtsDto>;
 
 type None = NonNullable<unknown>;
 
@@ -108,7 +109,7 @@ export const allProviders = (setEmpty?: any) => {
     { value: MeweDto, name: 'mewe' },
     { value: TumblrDto, name: 'tumblr' },
     { value: CustomApiDto, name: 'custom-api' },
-    { value: CustomApiDto, name: 'gts' },
+    { value: GtsDto, name: 'gts' },
   ].filter((f) => f.value);
 };
 

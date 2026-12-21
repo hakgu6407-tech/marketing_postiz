@@ -19,7 +19,7 @@ import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validatio
 import { createHash } from 'crypto';
 
 // every media item arrives typed 'image', so a video is told apart by its path
-const IMAGE_PATH = /\.(png|jpe?g|gif|webp)(\?.*)?$/i;
+export const IMAGE_PATH = /\.(png|jpe?g|gif|webp)(\?.*)?$/i;
 
 // Fork (marketing_postiz): a channel for any in-house service that accepts
 // posts over HTTP. The admin connecting it gives the service a name, the URL

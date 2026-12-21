@@ -1185,5 +1185,22 @@
   "external_post_hidden_review": "Hidden by review",
   "external_post_hidden_category": "Category hidden",
   "external_post_hidden_blog": "Blog not public",
-  "external_post_hidden": "Hidden"
+  "external_post_hidden": "Hidden",
+  "gts_no_categories": "No blog categories: the post goes uncategorized. A member without an approved GTS blog cannot post to the blog.",
+  "gts_blog_category": "Category (optional)",
+  "gts_uncategorized": "Uncategorized",
+  "gts_hidden": "hidden",
+  "gts_post_type": "Post to",
+  "gts_feed": "Feed",
+  "gts_blog": "Blog",
+  "gts_title_optional": "Title (optional)",
+  "gts_topic_optional": "Category (optional)",
+  "gts_blog_hint": "The first image is the cover, the other images are added under the text.",
+  "gts_title": "Title",
+  "gts_summary": "Summary (optional)",
+  "gts_language": "Language of the text",
+  "gts_korean_edition": "Korean edition (optional)",
+  "gts_ko_title": "Korean title",
+  "gts_ko_summary": "Korean summary (optional)",
+  "gts_ko_html": "Korean text (HTML)"
 }

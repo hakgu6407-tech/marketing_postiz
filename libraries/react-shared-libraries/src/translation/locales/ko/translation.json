@@ -1183,5 +1183,22 @@
   "external_post_hidden_review": "검토로 숨겨짐",
   "external_post_hidden_category": "숨긴 카테고리",
   "external_post_hidden_blog": "비공개 블로그",
-  "external_post_hidden": "숨겨짐"
+  "external_post_hidden": "숨겨짐",
+  "gts_no_categories": "블로그 카테고리가 없어 미분류로 올라가요. 승인된 GTS 블로그가 없는 회원은 블로그에 올릴 수 없어요.",
+  "gts_blog_category": "카테고리 (선택)",
+  "gts_uncategorized": "미분류",
+  "gts_hidden": "숨김",
+  "gts_post_type": "올릴 곳",
+  "gts_feed": "피드",
+  "gts_blog": "블로그",
+  "gts_title_optional": "제목 (선택)",
+  "gts_topic_optional": "카테고리 (선택)",
+  "gts_blog_hint": "첫 번째 이미지는 커버가 되고, 나머지 이미지는 본문 아래에 붙어요.",
+  "gts_title": "제목",
+  "gts_summary": "요약 (선택)",
+  "gts_language": "본문 언어",
+  "gts_korean_edition": "한국어판 (선택)",
+  "gts_ko_title": "한국어 제목",
+  "gts_ko_summary": "한국어 요약 (선택)",
+  "gts_ko_html": "한국어 본문 (HTML)"
 }
