@@ -1,0 +1,44 @@
+<svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="60"
+      height="60"
+      viewBox="0 0 60 60"
+      fill="none"
+    >
+      <defs>
+        <linearGradient
+          id="logo-crystal-light"
+          x1="6"
+          y1="35"
+          x2="26"
+          y2="6"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stop-color="#7DD3FC" />
+          <stop offset="1" stop-color="#E0F2FE" />
+        </linearGradient>
+        <linearGradient
+          id="logo-crystal-mid"
+          x1="26"
+          y1="6"
+          x2="54"
+          y2="17"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stop-color="#60A5FA" />
+          <stop offset="1" stop-color="#3B82F6" />
+        </linearGradient>
+      </defs>
+      <path d="M6 35 26 6l5 23Z" fill="url(#logo-crystal-light)" />
+      <path d="M26 6l28 11-23 12Z" fill="url(#logo-crystal-mid)" />
+      <path d="M54 17 45 45 31 29Z" fill="#2563EB" />
+      <path d="M6 35l25-6-4 25Z" fill="#3B82F6" />
+      <path d="M31 29l14 16-18 9Z" fill="#1E3A8A" />
+      <path
+        d="M6 35 26 6l28 11"
+        stroke="#fff"
+        stroke-opacity=".55"
+        stroke-width=".9"
+        stroke-linejoin="round"
+      />
+    </svg>
