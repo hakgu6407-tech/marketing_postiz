@@ -1,6 +1,7 @@
 import {
   AuthTokenDetails,
   ExternalPost,
+  MediaContent,
   PostDetails,
   PostResponse,
   SocialProvider,
@@ -281,6 +282,17 @@ export class CustomApiProvider
     };
   }
 
+  // The images sent with a post: their own addresses. A channel can hand the
+  // service its files another way first (see GtsProvider)
+  protected async postImages(
+    media: MediaContent[],
+    credentials: CustomApiCredentials
+  ): Promise<{ url: string; alt: string }[]> {
+    return media
+      .filter((item) => IMAGE_PATH.test(item.path || ''))
+      .map((item) => ({ url: item.path, alt: item.alt || '' }));
+  }
+
   async post(
     id: string,
     accessToken: string,
@@ -306,9 +318,7 @@ export class CustomApiProvider
           title: firstPost?.settings?.title || undefined,
           content: stripHtmlValidation('normal', html),
           html,
-          images: (firstPost?.media || [])
-            .filter((media) => IMAGE_PATH.test(media.path || ''))
-            .map((media) => ({ url: media.path, alt: media.alt || '' })),
+          images: await this.postImages(firstPost?.media || [], credentials),
           category: firstPost?.settings?.category || undefined,
         }),
       },

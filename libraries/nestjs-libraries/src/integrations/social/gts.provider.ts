@@ -5,6 +5,7 @@ import {
   IMAGE_PATH,
 } from '@gitroom/nestjs-libraries/integrations/social/custom.api.provider';
 import {
+  MediaContent,
   PostDetails,
   PostResponse,
 } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
@@ -20,6 +21,10 @@ import { Integration } from '@prisma/client';
 const GTS_API_URL = (
   process.env.GTS_API_URL || 'https://gts-production-8d68.up.railway.app'
 ).replace(/\/+$/, '');
+// a file already stored by GTS: used as it is, never uploaded again
+const GTS_FILE = /^(https?:\/\/[^/]+)?\/api\/files\/[^/?#]+$/;
+const IMG_SRC = /(<img\b[^>]*?\ssrc=")([^"]+)(")/gi;
+
 const GTS_LOGO_URL =
   process.env.GTS_LOGO_URL || 'https://gts-members.com/icon.png';
 
@@ -91,12 +96,15 @@ export class GtsProvider extends CustomApiProvider {
   async blogCategories(accessToken: string) {
     const { apiKey } = this.parseCredentials(accessToken);
     try {
-      const response = await fetch(`${GTS_API_URL}/api/integrations/blog/categories`, {
-        headers: this.headers(apiKey),
-        signal: AbortSignal.timeout(5000),
-        // @ts-ignore - undici-only option; blocks SSRF to internal IPs
-        dispatcher: getSsrfSafeDispatcher(),
-      });
+      const response = await fetch(
+        `${GTS_API_URL}/api/integrations/blog/categories`,
+        {
+          headers: this.headers(apiKey),
+          signal: AbortSignal.timeout(5000),
+          // @ts-ignore - undici-only option; blocks SSRF to internal IPs
+          dispatcher: getSsrfSafeDispatcher(),
+        }
+      );
       if (!response.ok) {
         return [];
       }
@@ -122,9 +130,102 @@ export class GtsProvider extends CustomApiProvider {
     }
   }
 
+  // GTS takes no outside image addresses: every image is uploaded to GTS
+  // first and the post carries the address GTS gives back. GTS deletes an
+  // upload no post uses within a day, so this runs right before posting.
+  private async uploadImage(
+    apiKey: string,
+    url: string,
+    uploaded: Map<string, string>
+  ): Promise<string> {
+    if (GTS_FILE.test(url)) {
+      return url;
+    }
+    const done = uploaded.get(url);
+    if (done) {
+      return done;
+    }
+
+    let file: Blob;
+    try {
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(30000),
+        // @ts-ignore - undici-only option; blocks SSRF to internal IPs
+        dispatcher: getSsrfSafeDispatcher(),
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      file = await response.blob();
+    } catch (err) {
+      throw new BadBody(
+        this.identifier,
+        '{}',
+        '{}',
+        `Could not read the image ${url}`
+      );
+    }
+
+    const form = new FormData();
+    form.append('file', file, url.split(/[?#]/)[0].split('/').pop() || 'image');
+    const response = await this.fetch(
+      `${GTS_API_URL}/api/integrations/images`,
+      { method: 'POST', headers: this.headers(apiKey), body: form },
+      this.identifier
+    );
+    const { url: gtsUrl } = (await response.json()) as { url?: string };
+    if (!gtsUrl) {
+      throw new BadBody(
+        this.identifier,
+        '{}',
+        '{}',
+        'GTS did not return the image address'
+      );
+    }
+    uploaded.set(url, gtsUrl);
+    return gtsUrl;
+  }
+
+  // the images of a body, uploaded to GTS and swapped for their GTS address
+  private async uploadHtmlImages(
+    apiKey: string,
+    html: string,
+    uploaded: Map<string, string>
+  ) {
+    for (const [, , src] of html.matchAll(IMG_SRC)) {
+      if (/^https?:\/\//i.test(src)) {
+        await this.uploadImage(apiKey, src, uploaded);
+      }
+    }
+    return html.replace(
+      IMG_SRC,
+      (all, before, src, after) =>
+        `${before}${uploaded.get(src) || src}${after}`
+    );
+  }
+
+  // the images of a feed post, uploaded to GTS first
+  protected override async postImages(
+    media: MediaContent[],
+    credentials: CustomApiCredentials
+  ) {
+    const uploaded = new Map<string, string>();
+    const images = await super.postImages(media, credentials);
+    for (const image of images) {
+      image.url = await this.uploadImage(
+        credentials.apiKey,
+        image.url,
+        uploaded
+      );
+    }
+    return images;
+  }
+
   // A feed post goes the Custom API way; a blog post goes to the member's blog,
   // published at once since the post is sent at its scheduled time. The first
-  // image is the cover, the others are added under the text.
+  // image is the cover, the others are added under the text. The Korean
+  // edition follows in its own request, so one request stays under the GTS
+  // size limit.
   override async post(
     id: string,
     accessToken: string,
@@ -138,14 +239,20 @@ export class GtsProvider extends CustomApiProvider {
     }
 
     const { apiKey } = this.parseCredentials(accessToken);
+    const uploaded = new Map<string, string>();
     const [cover, ...images] = (firstPost.media || [])
       .filter((media) => IMAGE_PATH.test(media.path || ''))
       .map((media) => media.path);
-    const html =
+    const html = await this.uploadHtmlImages(
+      apiKey,
       (firstPost.message || '') +
-      images
-        .map((url) => `<p><img src="${url.replace(/"/g, '&quot;')}" alt=""></p>`)
-        .join('');
+        images
+          .map(
+            (url) => `<p><img src="${url.replace(/"/g, '&quot;')}" alt=""></p>`
+          )
+          .join(''),
+      uploaded
+    );
     const lang = settings.lang || 'en';
 
     const response = await this.fetch(
@@ -161,19 +268,11 @@ export class GtsProvider extends CustomApiProvider {
           title: settings.title,
           summary: settings.summary || undefined,
           html,
-          cover: cover || undefined,
+          cover: cover
+            ? await this.uploadImage(apiKey, cover, uploaded)
+            : undefined,
           categoryId: settings.categoryId || undefined,
           lang,
-          translations:
-            lang !== 'ko' && settings.koTitle && settings.koHtml
-              ? {
-                  ko: {
-                    title: settings.koTitle,
-                    summary: settings.koSummary || undefined,
-                    html: settings.koHtml,
-                  },
-                }
-              : undefined,
         }),
       },
       this.identifier
@@ -184,6 +283,45 @@ export class GtsProvider extends CustomApiProvider {
       result = await response.json();
     } catch (err) {
       throw new BadBody(this.identifier, '{}', '{}', 'GTS did not return JSON');
+    }
+
+    // posting again with the same key returns the same post, so a failure
+    // here is fixed by retrying the whole post
+    if (result.id && lang !== 'ko' && settings.koTitle && settings.koHtml) {
+      try {
+        await this.fetch(
+          `${GTS_API_URL}/api/integrations/blog-posts/${encodeURIComponent(
+            result.id
+          )}/translations/ko`,
+          {
+            method: 'PUT',
+            headers: {
+              ...this.headers(apiKey),
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              title: settings.koTitle,
+              summary: settings.koSummary || undefined,
+              html: await this.uploadHtmlImages(
+                apiKey,
+                settings.koHtml,
+                uploaded
+              ),
+            }),
+          },
+          this.identifier
+        );
+      } catch (err) {
+        if (!(err instanceof BadBody)) {
+          throw err;
+        }
+        throw new BadBody(
+          this.identifier,
+          '{}',
+          '{}',
+          `The post is on GTS, but its Korean edition failed: ${err.message}`
+        );
+      }
     }
 
     return [
