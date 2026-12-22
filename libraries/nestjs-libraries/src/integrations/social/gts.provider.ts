@@ -31,6 +31,9 @@ const GTS_LOGO_URL =
 export class GtsProvider extends CustomApiProvider {
   override identifier = 'gts';
   override name = 'GTS';
+  // Fork (marketing_postiz): any member can connect a GTS channel; the GTS API
+  // token is what grants access, unlike the generic Custom API channel
+  override adminOnly = false;
   override dto = GtsDto;
 
   override async customFields(): Promise<CustomField[]> {
